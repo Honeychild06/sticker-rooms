@@ -12,7 +12,7 @@
 
   const $ = s => document.querySelector(s);
   const home = $('#home'), play = $('#play'), wrap = $('#wrap'), stage = $('#stage'), layer = $('#layer');
-  const selbox = $('#selbox'), fx = $('#fx'), hint = $('#hint'), sheet = $('#sheet');
+  const selbox = $('#selbox'), backBtn = $('.h-back'), fx = $('#fx'), hint = $('#hint'), sheet = $('#sheet');
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 
@@ -53,6 +53,8 @@
     drop: () => tone(300, .09, { to: 200, vol: .15 }),
     trash: () => tone(600, .25, { to: 150, type: 'triangle', vol: .18 }),
     flip: () => { tone(500, .07, { type: 'triangle', vol: .1 }); tone(750, .07, { type: 'triangle', vol: .1, at: .07 }); },
+    back: () => tone(620, .16, { to: 330, type: 'triangle', vol: .14 }),
+    front: () => tone(330, .16, { to: 620, type: 'triangle', vol: .14 }),
     tada: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .3, { type: 'triangle', vol: .14, at: i * .09 })),
   };
 
@@ -132,26 +134,63 @@
     if (i === sel) updateSel();
   }
   function save() {
-    data.rooms[room.id] = items.map(({ id, k, x, y, s, r, f }) =>
-      ({ id, k, x: Math.round(x), y: Math.round(y), s: Math.round(s), r: Math.round(r), f }));
+    data.rooms[room.id] = items.map(({ id, k, x, y, s, r, f, b }) =>
+      ({ id, k, x: Math.round(x), y: Math.round(y), s: Math.round(s), r: Math.round(r), f, ...(b && { b }) }));
     persist();
   }
   function updateHint() { hint.classList.toggle('hidden', items.length > 0); }
 
   function select(i) {
     sel = i || null;
-    if (sel) {
-      // Bring to the front
-      items = items.filter(x => x !== sel).concat(sel);
-      layer.appendChild(els.get(sel.id));
-    }
+    if (sel && !sel.b) toFront(sel); // stickers sent to the back (b) stay there
     updateSel();
+  }
+  function toFront(i) {
+    items = items.filter(x => x !== i).concat(i);
+    layer.appendChild(els.get(i.id));
+  }
+  function toggleBack() {
+    sel.b = !sel.b;
+    if (sel.b) {
+      items = [sel].concat(items.filter(x => x !== sel));
+      layer.prepend(els.get(sel.id));
+    } else toFront(sel);
+    updateSel();
+    sfx[sel.b ? 'back' : 'front']();
+    save();
   }
   function updateSel() {
     if (!sel) { selbox.style.display = 'none'; return; }
     const b = Math.max(sel.s * .92, 120 / scale);
     selbox.style.cssText = `display:block;left:${sel.x}px;top:${sel.y}px;width:${b}px;height:${b}px;` +
       `transform:translate(-50%,-50%) rotate(${sel.r}deg);--h:${Math.round(54 / scale)}px`;
+    placeBackBtn(b, 54 / scale);
+    const act = sel.b ? 'Bring to front' : 'Send to back';
+    if (backBtn.getAttribute('aria-label') !== act || !backBtn.firstChild) {
+      backBtn.setAttribute('aria-label', act);
+      backBtn.innerHTML = stackIcon(sel.b);
+    }
+  }
+  // Two overlapping cards; the yellow one shows where the sticker will go.
+  const stackIcon = front => {
+    const card = (p, on) => `<rect x="${p}" y="${p}" width="13" height="13" rx="3" fill="${on ? '#ffe066' : '#fff'}" stroke="#5a3a6e" stroke-width="2"/>`;
+    return `<svg viewBox="0 0 24 24">${card(2, !front)}${card(9, front)}</svg>`;
+  };
+  // The room hides anything past its edges, so keep this button inside it
+  // and off the other three. It sits at the bottom-left corner when that fits.
+  function placeBackBtn(b, h) {
+    const a = sel.r * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a), q = b / 2, m = h / 2 + 4;
+    let best = null;
+    for (const [cx, cy] of [[-q, q], [-q, 0], [0, q], [q, 0], [0, -q], [0, 0]]) {
+      const rx = clamp(sel.x + cx * cos - cy * sin, m, W - m) - sel.x;
+      const ry = clamp(sel.y + cx * sin + cy * cos, m, H - m) - sel.y;
+      const x = rx * cos + ry * sin, y = ry * cos - rx * sin;
+      const gap = Math.min(...[[-q, -q], [q, -q], [q, q]].map(([ox, oy]) => Math.hypot(x - ox, y - oy)));
+      if (!best || gap > best.gap) best = { x, y, gap };
+      if (gap >= h) break;
+    }
+    backBtn.style.left = best.x + q + 'px';
+    backBtn.style.top = best.y + q + 'px';
   }
 
   function addSticker(k, x, y) {
@@ -238,6 +277,7 @@
 
     if (sel && t.closest('.h-del')) { removeSel(); mode = 'none'; return; }
     if (sel && t.closest('.h-flip')) { sel.f = !sel.f; apply(sel); sfx.flip(); save(); mode = 'none'; return; }
+    if (sel && t.closest('.h-back')) { toggleBack(); mode = 'none'; return; }
     if (sel && t.closest('.h-rot')) {
       mode = 'rot';
       g = { a0: Math.atan2(p.y - sel.y, p.x - sel.x), d0: Math.max(20, Math.hypot(p.x - sel.x, p.y - sel.y)), s0: sel.s, r0: sel.r };

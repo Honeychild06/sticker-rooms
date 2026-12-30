@@ -151,6 +151,8 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 }
 .h-del { left: 0; top: 0; background: #ff5d8f; }
 .h-flip { left: 100%; top: 0; background: #4dabf7; }
+.h-back { left: 0; top: 100%; background: #2fb67c; } /* game.js slides it inward near the room's edges */
+.h-back svg { width: 74%; height: 74%; display: block; }
 .h-rot { left: 100%; top: 100%; background: var(--purple); }
 
 #fx { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
