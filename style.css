@@ -214,6 +214,20 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 .tab svg { width: 32px; height: 32px; overflow: visible; }
 .tab.on { background: var(--purple); color: #fff; }
 #sheet { gap: 8px; padding: 8px 12px 10px; touch-action: pan-x; }
+#shelfRow { display: flex; }
+#sheet { flex: 1; min-width: 0; }
+/* Picture buttons for the groups inside a tab. They share the sticker row, so the room keeps its size. */
+#subs { flex: none; display: flex; gap: 6px; padding: 8px 10px 10px 12px; border-right: 3px dotted #e2c4f2; }
+#subs:empty { display: none; }
+.group {
+  width: 80px; height: 76px; padding: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  border: none; border-radius: 18px;
+  background: var(--soft); color: var(--ink);
+  font-size: 13px; font-weight: 600; white-space: nowrap;
+}
+.group svg { width: 46px; height: 46px; overflow: visible; }
+.group.on { background: var(--purple); color: #fff; }
 .item {
   flex: 0 0 auto;
   width: 76px; height: 76px;
@@ -308,6 +322,9 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
   .item { width: 62px; height: 62px; border-radius: 15px; }
   .item svg { width: 48px; height: 48px; }
   #sheet { gap: 6px; padding: 6px 10px 8px; }
+  #subs { gap: 5px; padding: 6px 8px 8px 10px; }
+  .group { width: 72px; height: 62px; border-radius: 15px; font-size: 12px; }
+  .group svg { width: 38px; height: 38px; }
   #hint { font-size: 22px; }
   #dsBar { padding: 5px 10px; gap: 8px; }
   #dsTitle { font-size: 20px; }
