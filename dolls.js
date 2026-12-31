@@ -219,9 +219,20 @@ const DollStudio = (() => {
   }
 
   // ================= Saved dolls -> stickers =================
-  let dolls = [];
-  try { const d = JSON.parse(localStorage.getItem(SAVE_KEY)); if (Array.isArray(d)) dolls = d; } catch (e) { }
-  const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(dolls)); } catch (e) { } };
+  let dolls = [], lastRaw = null;
+  // The app can be open twice (home screen icon and a browser tab). Always read the
+  // newest dolls before changing them, so an old copy can't save over newer ones.
+  function load() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw || raw === lastRaw) return false;
+      const d = JSON.parse(raw);
+      if (!Array.isArray(d)) return false;
+      dolls = d; lastRaw = raw;
+      return true;
+    } catch (e) { return false; }
+  }
+  const persist = () => { try { const raw = JSON.stringify(dolls); localStorage.setItem(SAVE_KEY, raw); lastRaw = raw; } catch (e) { } };
   const keyOf = id => 'doll-' + id;
 
   function stickerSvg(outfit) {
@@ -239,7 +250,8 @@ const DollStudio = (() => {
     if (at >= 0) CATEGORIES.splice(at, 1);
     if (dolls.length) CATEGORIES.push({ id: 'dolls', name: 'Dolls', icon: keyOf(dolls[dolls.length - 1].id), items: dolls.map(d => keyOf(d.id)).reverse() });
   }
-  registerAll();
+  load(); registerAll();
+  const refresh = () => { if (load()) registerAll(); };
 
   // ================= Studio screen =================
   const $ = s => document.querySelector(s);
@@ -375,6 +387,7 @@ const DollStudio = (() => {
   function done() {
     sfx.tada(); sparkle(24);
     let msg = 'New sticker!';
+    load();
     if (editing && dolls.some(d => d.id === editing)) { dolls.find(d => d.id === editing).outfit = copy(doll); msg = 'Saved!'; }
     else dolls.push({ id: Date.now(), outfit: copy(doll) }); // never reused, so old room stickers can't turn into a new doll
     persist(); registerAll();
@@ -401,6 +414,7 @@ const DollStudio = (() => {
     $('#dsDone').onclick = done;
     $('#dsNo').onclick = () => { sfx.tap(); removing = null; $('#dsModal').classList.add('hidden'); };
     $('#dsYes').onclick = () => {
+      load();
       dolls = dolls.filter(d => d.id !== removing);
       if (editing === removing) editing = null;
       removing = null; persist(); registerAll();
@@ -414,5 +428,5 @@ const DollStudio = (() => {
   // Small picture of the newest doll for the home screen card.
   const preview = size => thumb(dollPieces(dolls.length ? dolls[dolls.length - 1].outfit : starter()), size);
 
-  return { open, preview };
+  return { open, preview, refresh };
 })();
