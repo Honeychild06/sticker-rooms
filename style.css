@@ -64,6 +64,10 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
   width: min(940px, 100% - 32px);
   padding-bottom: 32px;
 }
+/* Sideways tablets: three across, so nine big pictures need less scrolling */
+@media (orientation: landscape) and (min-width: 900px) {
+  #rooms { grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(1180px, 100% - 32px); }
+}
 .room-card {
   border: none;
   background: #fff;
