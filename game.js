@@ -41,11 +41,12 @@
 
   const $ = s => document.querySelector(s);
   const home = $('#home'), play = $('#play'), wrap = $('#wrap'), stage = $('#stage'), layer = $('#layer');
-  const selbox = $('#selbox'), backBtn = $('.h-back'), fx = $('#fx'), hint = $('#hint'), sheet = $('#sheet');
+  const selbox = $('#selbox'), backBtn = $('.h-back'), fx = $('#fx'), hint = $('#hint'), sheet = $('#sheet'), subs = $('#subs');
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const pick = arr => arr[Math.floor(Math.random() * arr.length)];
 
   let room = null, items = [], sel = null, scale = 1, nextId = 1, tab = CATEGORIES[0].id;
+  const groupOf = {}; // the open group in each tab that has groups
   const els = new Map();
 
   const svgOf = k => `<svg viewBox="0 0 100 100"><g filter="url(#stk)">${STICKERS[k].svg}</g></svg>`;
@@ -384,7 +385,17 @@
       b.onclick = () => { sfx.tap(); tab = c.id; renderTabs(); };
       box.appendChild(b);
     });
-    sheet.innerHTML = CATEGORIES.find(c => c.id === tab).items
+    const cat = CATEGORIES.find(c => c.id === tab);
+    const group = cat.groups && (cat.groups.find(g => g.id === groupOf[tab]) || cat.groups[0]);
+    subs.innerHTML = '';
+    (cat.groups || []).forEach(g => {
+      const b = document.createElement('button');
+      b.className = 'group' + (g === group ? ' on' : '');
+      b.innerHTML = svgOf(g.icon) + `<span>${g.name}</span>`;
+      b.onclick = () => { sfx.tap(); groupOf[tab] = g.id; renderTabs(); };
+      subs.appendChild(b);
+    });
+    sheet.innerHTML = (group || cat).items
       .map(k => `<div class="item" data-k="${k}">${svgOf(k)}</div>`).join('');
     sheet.scrollLeft = 0;
   }

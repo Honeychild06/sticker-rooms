@@ -589,7 +589,14 @@ const CATEGORIES = [
   { id: 'cats', name: 'Cats', icon: 'cat-orange', items: ['cat-orange', 'cat-gray', 'cat-black', 'cat-white', 'caticorn', 'cat-sleep', 'cat-sleep2', 'cat-bed', 'cat-tree', 'cat-bowl', 'mouse-toy', 'yarn', 'paw', 'fish-blue'] },
   { id: 'unicorns', name: 'Unicorns', icon: 'uni-pink', items: ['uni-pink', 'uni-rainbow', 'uni-mint', 'canopy-bed', 'vanity', 'dresser', 'castle', 'wand', 'tiara', 'horseshoe-heart'] },
   { id: 'sea', name: 'Mermaids', icon: 'mermaid-1', items: ['mermaid-1', 'mermaid-2', 'shell-bed', 'shell-chair', 'treasure', 'coral', 'shell', 'starfish', 'fish-pink', 'fish-yellow', 'octopus', 'bubbles', 'clam'] },
-  { id: 'home', name: 'Home', icon: 'bed', items: ['bed', 'sofa', 'armchair', 'tv', 'table', 'desk', 'fridge', 'stove', 'bathtub', 'lamp', 'plant', 'window', 'shelf', 'rug', 'frame', 'clock', 'toybox', 'toothbrush'] },
+  {
+    id: 'home', name: 'Home', icon: 'bed', groups: [
+      { id: 'kitchen', name: 'Kitchen', icon: 'stove', items: ['fridge', 'stove', 'table', 'clock'] },
+      { id: 'bedroom', name: 'Bedroom', icon: 'bed', items: ['bed', 'desk', 'lamp', 'shelf', 'window', 'toybox'] },
+      { id: 'living', name: 'Living room', icon: 'sofa', items: ['sofa', 'armchair', 'tv', 'rug', 'plant', 'frame'] },
+      { id: 'bathroom', name: 'Bathroom', icon: 'bathtub', items: ['bathtub', 'toothbrush'] },
+    ],
+  },
   { id: 'yummy', name: 'Yummy', icon: 'cupcake', items: ['pancakes', 'pizza', 'cereal', 'apple', 'juice', 'milk', 'cupcake', 'donut', 'icecream', 'cookie', 'strawberry', 'teacup', 'cake', 'lollipop'] },
   { id: 'sparkle', name: 'Sparkle', icon: 'rainbow', items: ['rainbow', 'star', 'heart', 'heart-purple', 'cloud', 'moon', 'sparkle', 'balloon', 'flower', 'butterfly', 'sun', 'bunting', 'fairy-lights', 'mobile', 'gift'] },
 ];
