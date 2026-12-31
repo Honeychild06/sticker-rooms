@@ -662,4 +662,95 @@ const ROOMS = [
         `<g transform="translate(${x} ${y})">${[0, 72, 144, 216, 288].map(a => `<circle cx="${(7 * Math.cos(a * Math.PI / 180)).toFixed(1)}" cy="${(7 * Math.sin(a * Math.PI / 180)).toFixed(1)}" r="5" fill="${c}"/>`).join('')}<circle r="4" fill="#ffb703"/></g>`).join('')}
       ${[[150, 600], [470, 560], [620, 610], [900, 560]].map(([x, y]) => `<path d="M${x} ${y} l6 -18 l4 14 l6 -16 l4 20" stroke="#5fb85a" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`).join('')}`),
   },
+  // Rooms of a house. The built-in things are pale and have no dark outline, so
+  // they read as background, and none of them is also a sticker.
+  {
+    id: 'kitchen', name: 'Kitchen', bgCss: '#d9f5ea',
+    svg: scene(`
+      ${range(0, 1000, 50).map((x, i) => range(200, 350, 50).map((y, j) =>
+        `<rect x="${x + 2}" y="${y + 2}" width="46" height="46" rx="6" fill="${(i + j) % 2 ? '#f3fffa' : '#c6eedf'}"/>`).join('')).join('')}
+      ${[0, 130, 740, 870].map((x, i) => `<rect x="${x + 4}" y="-10" width="122" height="182" rx="12" fill="#ffc9df"/>
+        <rect x="${x + 18}" y="10" width="94" height="146" rx="8" fill="#ffdcea"/><circle cx="${i % 2 ? x + 30 : x + 100}" cy="132" r="7" fill="#fff"/>`).join('')}
+      <rect x="290" y="112" width="420" height="16" rx="8" fill="#e8b98a"/>
+      ${[[330, '#ffe08a'], [610, '#d9bcff']].map(([x, c]) => `<rect x="${x}" y="58" width="50" height="54" rx="10" fill="${c}"/><rect x="${x - 4}" y="48" width="58" height="14" rx="7" fill="#fff"/>${tinyHeart(x + 25, 80, .8, '#fff')}`).join('')}
+      ${[0, 1, 2].map(i => `<path d="M${425 + i * 58} 80 h40 v14 a18 18 0 0 1 -18 18 h-4 a18 18 0 0 1 -18 -18 Z" fill="${['#ff9ecf', '#8fd3f5', '#ffb37a'][i]}"/><path d="M${465 + i * 58} 86 a9 9 0 0 1 0 18" fill="none" stroke="${['#ff9ecf', '#8fd3f5', '#ffb37a'][i]}" stroke-width="5"/>`).join('')}
+      <path d="M470 350 v-62 a30 30 0 0 1 60 0 v12" fill="none" stroke="#a9b8d6" stroke-width="13" stroke-linecap="round"/>
+      <circle cx="430" cy="340" r="11" fill="#a9b8d6"/><circle cx="570" cy="340" r="11" fill="#a9b8d6"/>
+      ${range(0, 1000, 62.5).map((x, i) => range(482, 625, 48).map((y, j) =>
+        `<rect x="${x}" y="${y}" width="62.5" height="48" fill="${(i + j) % 2 ? '#fffaf0' : '#ffe3a8'}"/>`).join('')).join('')}
+      <rect y="372" width="1000" height="112" fill="#ffc9df"/>
+      ${range(0, 1000, 125).map((x, i) => `<rect x="${x + 9}" y="388" width="107" height="80" rx="9" fill="#ffdcea"/><circle cx="${i % 2 ? x + 24 : x + 101}" cy="406" r="6" fill="#fff"/>`).join('')}
+      <rect y="478" width="1000" height="10" fill="#e9a6c4"/>
+      <rect y="348" width="1000" height="28" fill="#fff"/><rect y="370" width="1000" height="6" fill="#e9c4d6"/>
+      <rect x="392" y="348" width="216" height="14" rx="7" fill="#c9d4ea"/>`),
+  },
+  {
+    id: 'bedroom', name: 'Bedroom', bgCss: '#dccbfa',
+    svg: scene(`
+      ${range(60, 1000, 110).map((x, i) => range(60, 440, 95).map((y, j) => (i + j) % 2
+        ? `<path d="${starPath(x, y, 11, 5)}" fill="#fff" opacity=".7"/>` : `<circle cx="${x}" cy="${y}" r="5" fill="#c6aef2"/>`).join('')).join('')}
+      <path d="M350 372 V200 a150 150 0 0 1 300 0 V372 Z" fill="#fff"/>
+      <path d="M368 356 V200 a132 132 0 0 1 264 0 V356 Z" fill="#7f86d9"/>
+      <path d="M368 300 q60 -44 130 -8 q70 -34 134 4 V356 H368 Z" fill="#6a70c4"/>
+      <path d="M560 128 a42 42 0 1 0 26 62 a34 34 0 0 1 -26 -62 Z" fill="#ffeeb0"/>
+      ${[[470, 112, 7], [446, 168, 9], [478, 258, 7], [428, 270, 5], [536, 250, 8], [588, 264, 6]].map(([x, y, r]) => `<path d="${starPath(x, y, r, r * .45)}" fill="#fff"/>`).join('')}
+      <path d="M500 68 V356 M368 226 H632" stroke="#fff" stroke-width="10"/>
+      <rect x="334" y="356" width="332" height="22" rx="11" fill="#fff"/>
+      <path d="M318 36 H430 Q420 210 338 300 Q352 340 344 396 H300 Q318 200 318 36 Z" fill="#ffb8da"/>
+      <path d="M682 36 H570 Q580 210 662 300 Q648 340 656 396 H700 Q682 200 682 36 Z" fill="#ffb8da"/>
+      <path d="M350 40 Q350 190 326 292 M388 40 Q384 170 336 280 M650 40 Q650 190 674 292 M612 40 Q616 170 664 280" stroke="#ff9ecb" stroke-width="5" fill="none"/>
+      <rect x="312" y="288" width="42" height="15" rx="7" fill="#ffe08a"/><rect x="646" y="288" width="42" height="15" rx="7" fill="#ffe08a"/>
+      <rect x="290" y="26" width="420" height="16" rx="8" fill="#a98be0"/><circle cx="290" cy="34" r="14" fill="#a98be0"/><circle cx="710" cy="34" r="14" fill="#a98be0"/>
+      <rect y="452" width="1000" height="30" fill="#fff"/><rect y="452" width="1000" height="6" fill="#c6aef2"/>
+      <rect y="482" width="1000" height="143" fill="#f7bfdc"/>
+      ${range(0, 1000, 40).map((x, i) => range(500, 625, 32).map((y, j) => `<path d="M${x + (j % 2 ? 20 : 0)} ${y} q5 -9 10 0" stroke="#ea9fc6" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('')).join('')}`),
+  },
+  {
+    id: 'bathroom', name: 'Bathroom', bgCss: '#d8f1fd',
+    svg: scene(`
+      ${[[80, 60, 20], [140, 110, 11], [300, 70, 15], [390, 150, 24], [440, 80, 9], [560, 60, 17], [600, 160, 10], [930, 70, 22], [960, 160, 11], [50, 180, 9]].map(([x, y, r]) =>
+        `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity=".65"/><path d="M${x - r * .5} ${y - r * .1} a${r * .5} ${r * .5} 0 0 1 ${r * .5} ${-r * .45}" stroke="#a8dcf5" stroke-width="3" fill="none" stroke-linecap="round"/>`).join('')}
+      <rect y="232" width="1000" height="250" fill="#fff"/>
+      ${range(0, 1000, 62.5).map((x, i) => range(252, 470, 55).map((y, j) =>
+        `<rect x="${x + 2}" y="${y + 2}" width="58.5" height="51" rx="7" fill="${(i * 3 + j * 5) % 7 === 0 ? '#ffd3e6' : (i + j) % 2 ? '#b9e6f8' : '#cdeefb'}"/>`).join('')).join('')}
+      <rect y="228" width="1000" height="20" rx="4" fill="#7cc8ec"/>
+      <rect x="90" y="262" width="230" height="13" rx="6" fill="#a9b8d6"/><circle cx="90" cy="268" r="12" fill="#a9b8d6"/><circle cx="320" cy="268" r="12" fill="#a9b8d6"/>
+      <rect x="116" y="258" width="84" height="132" rx="8" fill="#ff9ecf"/><rect x="116" y="352" width="84" height="12" fill="#fff"/>${tinyHeart(158, 306, 1.4, '#fff')}
+      <rect x="216" y="258" width="78" height="104" rx="8" fill="#ffe08a"/><rect x="216" y="328" width="78" height="11" fill="#fff"/>
+      ${range(0, 1000, 50).map((x, i) => range(482, 625, 48).map((y, j) =>
+        `<rect x="${x}" y="${y}" width="50" height="48" fill="${(i + j) % 2 ? '#fff' : '#c9b8f2'}"/>`).join('')).join('')}
+      <rect y="474" width="1000" height="12" fill="#7cc8ec"/>
+      <ellipse cx="770" cy="156" rx="100" ry="118" fill="#ffc2dc"/><ellipse cx="770" cy="156" rx="82" ry="100" fill="#eefaff"/>
+      <path d="M722 176 L790 84 M744 206 L826 98" stroke="#fff" stroke-width="13" stroke-linecap="round"/>
+      ${tinyHeart(770, 40, 1.7, '#ff8fc0')}
+      <ellipse cx="770" cy="556" rx="86" ry="14" fill="#5a3a6e" opacity=".12"/>
+      <path d="M742 410 H798 L812 552 H728 Z" fill="#fff3f9"/><path d="M742 410 H798 L801 440 H739 Z" fill="#ecc9dc"/>
+      <path d="M650 340 H890 Q884 424 806 426 H734 Q656 424 650 340 Z" fill="#fff3f9"/><rect x="638" y="328" width="264" height="24" rx="12" fill="#fff"/>
+      <path d="M650 352 H890" stroke="#ecc9dc" stroke-width="5"/>
+      <path d="M770 328 V300 a16 16 0 0 1 16 -16 h12 v12" fill="none" stroke="#a9b8d6" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="726" cy="318" r="10" fill="#ff9ecf"/><circle cx="834" cy="318" r="10" fill="#7cc8ec"/>`),
+  },
+  {
+    id: 'living', name: 'Living Room', bgCss: '#ffe3cf',
+    svg: scene(`
+      ${range(0, 1000, 100).map(x => `<rect x="${x}" width="50" height="470" fill="#ffd8bf"/>`).join('')}
+      ${range(25, 1000, 100).map((x, i) => range(80 + (i % 2) * 60, 340, 120).map(y => tinyHeart(x, y, .9, '#ffc3a3')).join('')).join('')}
+      <rect width="1000" height="24" fill="#fff"/><rect y="24" width="1000" height="7" fill="#f3b48f"/>
+      <rect y="358" width="1000" height="120" fill="#fff5ec"/><rect y="352" width="1000" height="14" fill="#fff"/><rect y="364" width="1000" height="4" fill="#f0c8ae"/>
+      ${range(20, 1000, 140).map(x => `<rect x="${x}" y="384" width="120" height="68" rx="8" fill="none" stroke="#f6d8c4" stroke-width="5"/>`).join('')}
+      <rect y="464" width="1000" height="20" fill="#fff"/>
+      <rect y="484" width="1000" height="141" fill="#e9b184"/>
+      ${[520, 556, 592].map(y => `<path d="M0 ${y} H1000" stroke="#d99a6a" stroke-width="3"/>`).join('')}
+      ${[[150, 484, 520], [560, 484, 520], [860, 484, 520], [320, 520, 556], [720, 520, 556], [90, 556, 592], [470, 556, 592], [900, 556, 592], [260, 592, 625], [650, 592, 625]].map(([x, a, b]) => `<path d="M${x} ${a} V${b}" stroke="#d99a6a" stroke-width="3"/>`).join('')}
+      <rect x="400" y="24" width="200" height="190" fill="#f4a59a"/>
+      <rect x="360" y="230" width="280" height="262" fill="#f4a59a"/>
+      ${range(30, 210, 30).map((y, j) => [0, 1, 2, 3].map(i => i * 50 + (j % 2 ? 25 : 0) < 180 ? `<rect x="${403 + i * 50 + (j % 2 ? 25 : 0)}" y="${y}" width="${j % 2 && i === 3 ? 20 : 44}" height="24" rx="5" fill="#f9bcb0"/>` : '').join('')).join('')}
+      ${range(236, 480, 30).map((y, j) => [0, 1, 2, 3, 4].map(i => `<rect x="${363 + i * 56 + (j % 2 ? 28 : 0)}" y="${y}" width="${j % 2 && i === 4 ? 22 : 50}" height="24" rx="5" fill="#f9bcb0"/>`).join('')).join('')}
+      <path d="M420 492 V370 a80 80 0 0 1 160 0 V492 Z" fill="#fff"/><path d="M436 492 V372 a64 64 0 0 1 128 0 V492 Z" fill="#8a5a78"/>
+      <path d="M500 366 q46 48 36 84 q-8 28 -36 28 q-28 0 -36 -28 q-6 -26 14 -44 q2 14 10 16 q-4 -30 12 -56 Z" fill="#ff9f5a"/>
+      <path d="M502 414 q24 26 18 46 q-5 16 -20 16 q-15 0 -20 -16 q-3 -14 8 -24 q2 8 6 8 q-2 -16 8 -30 Z" fill="#ffe08a"/>
+      <rect x="450" y="472" width="100" height="15" rx="7" fill="#c98a5e"/>
+      <rect x="336" y="206" width="328" height="28" rx="10" fill="#fff"/><rect x="350" y="230" width="300" height="8" rx="4" fill="#efc2b2"/>
+      <rect x="350" y="486" width="300" height="16" rx="6" fill="#fff"/>`),
+  },
 ];

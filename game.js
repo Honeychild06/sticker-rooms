@@ -110,7 +110,7 @@
     sc.innerHTML = `<div class="prev"></div><div class="label">Doll Studio</div>`;
     sc.firstChild.appendChild(DollStudio.preview(150));
     sc.onclick = () => { sfx.tap(); home.classList.add('hidden'); DollStudio.open({ tone, onHome: showHome }); };
-    box.appendChild(sc);
+    box.insertBefore(sc, box.children[4] || null); // keeps its old place, after the first four rooms
     fitPreviews();
   }
   function fitPreviews() {
