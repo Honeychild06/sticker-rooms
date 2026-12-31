@@ -172,6 +172,22 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
   animation: bob 1.2s ease-in-out infinite;
 }
 @keyframes bob { 0%, 100% { transform: translate(-50%, 0) } 50% { transform: translate(-50%, -8px) } }
+/* Undo for Clear: a small picture of the room that comes back */
+.undo-ico { display: block; width: 1.25em; height: 1.25em; }
+#undoCard .undo-ico { width: 44px; height: 44px; }
+#btnUndo { background: #ffe066; box-shadow: 0 4px 0 #e9b500; }
+#undoCard {
+  position: absolute; left: 50%; top: 44%; transform: translate(-50%, -50%);
+  padding: 10px; border: none; border-radius: 28px; background: #ffe066;
+  box-shadow: 0 6px 0 #e9b500, 0 10px 24px #a66cff55;
+}
+#undoCard:active { transform: translate(-50%, calc(-50% + 4px)); box-shadow: 0 2px 0 #e9b500; }
+#undoCard .mini { display: block; position: relative; width: 240px; height: 150px; border-radius: 20px; overflow: hidden; }
+#undoCard .mini .scene { transform: scale(.24); }
+#undoCard .arrow {
+  position: absolute; right: -22px; bottom: -22px; width: 72px; height: 72px; border-radius: 50%;
+  display: grid; place-items: center; background: #fff; box-shadow: 0 4px 0 #e2c4f2;
+}
 #cheer {
   position: absolute; left: 50%; top: 40%;
   font-size: clamp(48px, 9vw, 96px); font-weight: 700;
