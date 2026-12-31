@@ -54,7 +54,8 @@
     `transform:translate(-50%,-50%) rotate(${i.r}deg) scaleX(${i.f ? -1 : 1})`;
   // New stickers come in a bit smaller than their drawn size, so rooms fit more.
   const startSize = k => Math.round((STICKERS[k].size || 150) * .7);
-  const roomItems = id => (data.rooms[id] || []).filter(i => STICKERS[i.k]);
+  const known = list => (list || []).filter(i => STICKERS[i.k]);
+  const roomItems = id => known(data.rooms[id]);
 
   // ---------- Sounds (made on the fly, no files) ----------
   let ac = null;
@@ -85,6 +86,7 @@
     flip: () => { tone(500, .07, { type: 'triangle', vol: .1 }); tone(750, .07, { type: 'triangle', vol: .1, at: .07 }); },
     back: () => tone(620, .16, { to: 330, type: 'triangle', vol: .14 }),
     front: () => tone(330, .16, { to: 620, type: 'triangle', vol: .14 }),
+    undo: () => [392, 523, 659].forEach((f, i) => tone(f, .16, { type: 'triangle', vol: .14, at: i * .08 })),
     tada: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, .3, { type: 'triangle', vol: .14, at: i * .09 })),
   };
 
@@ -93,15 +95,15 @@
   $('#title').innerHTML = [...'Sparkle Sticker Rooms'].map((ch, i) => ch === ' ' ? ' '
     : `<span style="color:${COLORS[i % COLORS.length]};animation-delay:${i * .08}s">${ch}</span>`).join('');
 
+  const sceneOf = (r, list) => `<div class="scene" style="background:${r.bgCss}"><div class="bgfill">${r.svg}</div>` +
+    list.map(i => `<div class="stk" style="${stkStyle(i)}"><div class="in">${svgOf(i.k)}</div></div>`).join('') + '</div>';
   function renderHome() {
     const box = $('#rooms');
     box.innerHTML = '';
     ROOMS.forEach(r => {
       const card = document.createElement('button');
       card.className = 'room-card';
-      card.innerHTML = `<div class="prev"><div class="scene" style="background:${r.bgCss}"><div class="bgfill">${r.svg}</div>` +
-        roomItems(r.id).map(i => `<div class="stk" style="${stkStyle(i)}"><div class="in">${svgOf(i.k)}</div></div>`).join('') +
-        `</div></div><div class="label">${r.name}</div>`;
+      card.innerHTML = `<div class="prev">${sceneOf(r, roomItems(r.id))}</div><div class="label">${r.name}</div>`;
       card.onclick = () => { sfx.tap(); openRoom(r.id); };
       box.appendChild(card);
     });
@@ -172,7 +174,7 @@
       ({ id, k, x: Math.round(x), y: Math.round(y), s: Math.round(s), r: Math.round(r), f, ...(b && { b }) }));
     persist();
   }
-  function updateHint() { hint.classList.toggle('hidden', items.length > 0); }
+  function updateHint() { hint.classList.toggle('hidden', items.length > 0); updateUndo(); }
 
   function select(i) {
     sel = i || null;
@@ -252,6 +254,56 @@
     save();
     updateHint();
   }
+
+  // ---------- Undo for Clear ----------
+  // Clearing puts the room's stickers away in data.cleared (newest last), in the same
+  // save as the rooms, so undo still works after the app is closed. Undo swaps: stickers
+  // added since the clear are put away in turn, so another tap brings them back.
+  const KEEP_CLEARED = 5;
+  const undoBtn = $('#btnUndo'), undoCard = $('#undoCard');
+  let lastSwap = 0;
+  const cleared = id => (data.cleared && data.cleared[id]) || [];
+  const undoIndex = () => cleared(room.id).map(v => known(v).length > 0).lastIndexOf(true);
+  function clearRoom() {
+    load();
+    const now = data.rooms[room.id] || [];
+    if (now.length) {
+      const list = cleared(room.id).concat([now]);
+      if (list.length > KEEP_CLEARED) { // let go of the emptiest older one, never a full room for a single sticker
+        const old = list.slice(0, -1).map(v => v.length);
+        list.splice(old.indexOf(Math.min(...old)), 1);
+      }
+      data.cleared = { ...data.cleared, [room.id]: list };
+    }
+    data.rooms[room.id] = [];
+    persist();
+    lastSwap = Date.now();
+    openRoom(room.id);
+  }
+  function undoClear() {
+    if (Date.now() - lastSwap < 700) return; // the second half of a double tap
+    load();
+    const n = undoIndex();
+    if (n < 0) return updateUndo();
+    const list = cleared(room.id).slice(), [back] = list.splice(n, 1), now = data.rooms[room.id] || [];
+    if (now.length) list.unshift(now);
+    data.cleared = { ...data.cleared, [room.id]: list };
+    data.rooms[room.id] = back;
+    persist();
+    lastSwap = Date.now();
+    openRoom(room.id);
+    sfx.undo();
+    sparkles(W / 2, H / 2);
+  }
+  // An empty room shows a big picture of what will come back; otherwise a small button in the bar.
+  function updateUndo() {
+    if (!undoBtn || !undoCard) return; // older page still cached
+    const n = undoIndex(), big = n >= 0 && !items.length;
+    undoBtn.classList.toggle('hidden', n < 0 || big);
+    undoCard.classList.toggle('hidden', !big);
+    undoCard.firstElementChild.innerHTML = big ? sceneOf(room, known(cleared(room.id)[n])) : '';
+  }
+  if (undoBtn && undoCard) undoBtn.onclick = undoCard.onclick = undoClear;
 
   // ---------- Effects ----------
   function sparkles(x, y) {
@@ -463,12 +515,8 @@
   $('#btnClear').onclick = () => { sfx.tap(); select(null); modal.classList.remove('hidden'); };
   $('#no').onclick = () => { sfx.tap(); modal.classList.add('hidden'); };
   $('#yes').onclick = () => {
-    items = [];
-    els.clear();
-    layer.innerHTML = '';
-    save();
+    clearRoom();
     sfx.trash();
-    updateHint();
     modal.classList.add('hidden');
   };
 
