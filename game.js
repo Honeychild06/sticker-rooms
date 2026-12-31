@@ -4,11 +4,40 @@
 
   // ---------- Saved data ----------
   let data = { rooms: {}, sound: true };
-  try {
-    const d = JSON.parse(localStorage.getItem(SAVE_KEY));
-    if (d && d.rooms) data = Object.assign(data, d);
-  } catch (e) { }
+  // The app can be open twice (home screen icon and a browser tab), and each copy
+  // keeps the rooms in memory. Always read the newest save before changing it, so
+  // an old copy can't save over newer rooms.
+  function load() {
+    DollStudio.refresh(); // first, so stickers of new dolls are known
+    let raw = null;
+    try {
+      raw = localStorage.getItem(SAVE_KEY);
+      const d = JSON.parse(raw);
+      if (d && d.rooms) Object.assign(data, d);
+    } catch (e) {
+      try { if (raw) localStorage.setItem(SAVE_KEY + '-unreadable', raw); } catch (err) { }
+    }
+  }
   const persist = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch (e) { } };
+
+  // One backup of all rooms per day, for the last 7 days it was played.
+  // Each day keeps its fullest version, so an emptied room can't replace a full one.
+  const BACKUP_KEY = 'sparkle-stickers-backup-v1';
+  const countAll = rooms => Object.values(rooms).reduce((n, r) => n + r.length, 0);
+  function backup() {
+    try {
+      if (!countAll(data.rooms)) return;
+      let list = [];
+      try { list = JSON.parse(localStorage.getItem(BACKUP_KEY)) || []; } catch (e) { }
+      const d = new Date(), day = [d.getFullYear(), d.getMonth() + 1, d.getDate()].join('-');
+      const same = list.find(b => b.day === day);
+      if (same && countAll(same.rooms) > countAll(data.rooms)) return;
+      list = list.filter(b => b !== same).concat({ day, rooms: data.rooms }).slice(-7);
+      localStorage.setItem(BACKUP_KEY, JSON.stringify(list));
+    } catch (e) { }
+  }
+  load();
+  backup();
 
   const $ = s => document.querySelector(s);
   const home = $('#home'), play = $('#play'), wrap = $('#wrap'), stage = $('#stage'), layer = $('#layer');
@@ -92,11 +121,14 @@
     select(null);
     play.classList.add('hidden');
     home.classList.remove('hidden');
+    load();
+    backup();
     renderHome();
   }
 
   // ---------- Room ----------
   function openRoom(id) {
+    load();
     room = ROOMS.find(r => r.id === id);
     items = roomItems(id).map(i => ({ ...i }));
     nextId = items.reduce((m, i) => Math.max(m, i.id), 0) + 1;
@@ -134,6 +166,7 @@
     if (i === sel) updateSel();
   }
   function save() {
+    load();
     data.rooms[room.id] = items.map(({ id, k, x, y, s, r, f, b }) =>
       ({ id, k, x: Math.round(x), y: Math.round(y), s: Math.round(s), r: Math.round(r), f, ...(b && { b }) }));
     persist();
@@ -161,6 +194,7 @@
   }
   function updateSel() {
     if (!sel) { selbox.style.display = 'none'; return; }
+    if (!backBtn) return; // older page still cached: keep saving, skip the new button
     const b = Math.max(sel.s * .92, 120 / scale);
     selbox.style.cssText = `display:block;left:${sel.x}px;top:${sel.y}px;width:${b}px;height:${b}px;` +
       `transform:translate(-50%,-50%) rotate(${sel.r}deg);--h:${Math.round(54 / scale)}px`;
@@ -412,7 +446,7 @@
   $('#btnTada').onclick = tada;
   const soundBtn = $('#btnSound');
   const showSound = () => { soundBtn.textContent = data.sound ? '🔊' : '🔇'; };
-  soundBtn.onclick = () => { data.sound = !data.sound; persist(); showSound(); sfx.tap(); };
+  soundBtn.onclick = () => { const on = !data.sound; load(); data.sound = on; persist(); showSound(); sfx.tap(); };
   showSound();
   const modal = $('#modal');
   $('#btnClear').onclick = () => { sfx.tap(); select(null); modal.classList.remove('hidden'); };
@@ -429,6 +463,20 @@
 
   window.addEventListener('resize', () => { if (play.classList.contains('hidden')) fitPreviews(); else fit(); });
   if (window.ResizeObserver) new ResizeObserver(() => { if (!play.classList.contains('hidden')) fit(); }).observe(wrap);
+  // Another copy saved, or this one is being looked at again: show the newest rooms.
+  function sync() {
+    if (document.hidden || pts.size || td) return;
+    if (!home.classList.contains('hidden')) { load(); renderHome(); }
+    else if (!play.classList.contains('hidden')) {
+      const was = JSON.stringify(data.rooms[room.id]);
+      load();
+      if (JSON.stringify(data.rooms[room.id]) !== was) openRoom(room.id);
+    }
+  }
+  window.addEventListener('storage', e => { if (!e.key || !e.key.includes('backup')) sync(); });
+  document.addEventListener('visibilitychange', sync);
+  window.addEventListener('pageshow', e => { if (e.persisted) sync(); });
+
   document.addEventListener('contextmenu', e => e.preventDefault());
 
   renderHome();
